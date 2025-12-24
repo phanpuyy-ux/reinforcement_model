@@ -26,13 +26,18 @@ class QNetwork(nn.Module):
         super(QNetwork, self).__init__()
         
         self.network = nn.Sequential(
-            nn.Linear(state_dim, hidden_dim),
-            nn.ReLU(),
-            nn.Linear(hidden_dim, hidden_dim),
-            nn.ReLU(),
-            nn.Linear(hidden_dim, action_dim),
-        )
-    
+          nn.Linear(state_dim, 256),
+          nn.LeakyReLU(0.01),
+
+          nn.Linear(256, 256),
+          nn.LeakyReLU(0.01),
+
+          nn.Linear(256, hidden_dim),   # 这里仍然用 hidden_dim=128，保持兼容
+          nn.LeakyReLU(0.01),
+
+          nn.Linear(hidden_dim, action_dim),
+     )
+
     def forward(self, state):
         """
         Forward pass: estado → Q-values.

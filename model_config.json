@@ -8,13 +8,15 @@
   "action_dim": 100,
   "architecture": {
     "type": "mlp",
-    "layers": [
-      {"type": "linear", "in": 49, "out": 128},
-      {"type": "relu"},
-      {"type": "linear", "in": 128, "out": 128},
-      {"type": "relu"},
-      {"type": "linear", "in": 128, "out": 100}
-    ]
+  "layers": [
+    {"type": "linear", "in": 49, "out": 256},
+    {"type": "leaky_relu", "negative_slope": 0.01},
+    {"type": "linear", "in": 256, "out": 256},
+    {"type": "leaky_reluddd", "negative_slope": 0.01},
+    {"type": "linear", "in": 256, "out": 128},
+    {"type": "leaky_relu", "negative_slope": 0.01},
+    {"type": "linear", "in": 128, "out": 100}
+  ]
   },
   "hyperparameters": {
     "learning_rate": 0.0005,

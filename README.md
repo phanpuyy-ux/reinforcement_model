@@ -1,212 +1,154 @@
-# French Solitaire
+Understanding Double DQN Through a Visual Tutorial
+French Solitaire Case Study
 
-Entrena un agente de **Deep Q-Learning (DQN)** para resolver el juego **French Solitaire** (7×7) usando PyTorch.
+This repository accompanies the coursework submission
+“Understanding Double DQN Through a Visual Tutorial: French Solitaire Case Study”.
 
-**Objetivo**: Reducir 32 fichas a 1 ficha en el centro del tablero.
+The project investigates the learning dynamics of Double Deep Q-Networks (Double DQN) using the deterministic 7×7 French Solitaire environment.
+Rather than focusing on final performance, the emphasis is on interpretability, training stability, and visual analysis of intermediate signals such as reward transitions, loss dynamics, and behavioural metrics.
 
-## 🚀 Quick Start
+1. Project Overview
 
-### 1. Activar entorno
-```powershell
-conda activate french-solitaire
-```
+This work is based on an existing open-source DQN implementation for French Solitaire, which has been modified and extended to support:
 
-### 2. Verificar instalación
-```powershell
-# Verificar GPU
-python -c "import torch; print('CUDA:', torch.cuda.is_available())"
+Explicit Double DQN target computation
 
-# Ejecutar tests (26 tests)
-python -m pytest tests/ -v
-```
+Action masking for invalid moves
 
-### 3. Entrenar modelo
-```powershell
-# Demo rápido (1000 episodios, ~5 min)
-python examples/quick_start.py
+Controlled ablation on target network update frequency
 
-# Entrenamiento completo (10k episodios)
-python train.py --episodes 10000 --run-name my-experiment
+Clear visualisation of training dynamics (reward, loss, ε, behaviour)
 
-# Ver opciones
-python train.py --help
-```
+The goal is to demonstrate why Double DQN improves stability, not merely that it works.
 
-**Checkpoints generados:**
-- `my-experiment_best.pt` → Mejor modelo (para subir a HF Hub) ⭐
-- `my-experiment_final.pt` → Modelo al finalizar entrenamiento
-- `my-experiment_ep001000.pt` → Checkpoints intermedios cada 1000 episodios
+2. My Contributions (Relative to the Original Project)
 
-### 4. Evaluar modelo
-```powershell
-# Evaluar mejor modelo (solo métricas)
-python eval.py --checkpoint checkpoints/my-experiment_best.pt --episodes 100
+Compared to the original implementation, the following changes were made:
 
-# Evaluar con renderizado visual (muestra tablero en cada paso)
-python eval.py --checkpoint checkpoints/my-experiment_best.pt --episodes 10 --render
+Double DQN target formulation
 
-# Renderizado + información adicional (estado interno, movimientos válidos)
-python eval.py --checkpoint checkpoints/my-experiment_best.pt --episodes 10 --render --verbose
+Action selection using the online network
 
-# Ver todas las opciones
-python eval.py --help
-```
+Action evaluation using the target network
 
-**Nota:** `--render` ahora muestra la secuencia completa de movimientos paso a paso, no solo el tablero inicial y final.
+Action masking
 
-### 5. Visualizar experimentos (MLflow)
-```powershell
-mlflow ui --backend-store-uri file:./mlruns
-# Abrir http://localhost:5000
-```
+Invalid actions are masked both during action selection and target computation
 
-### 6. Tutorial interactivo (Marimo)
-```powershell
-marimo edit notebooks/tutorial.py
-```
+Prevents illegal moves from influencing learning
 
-## 📦 Stack
+Modified network architecture
 
-- **Python**: 3.12
-- **RL**: PyTorch + Gymnasium
-- **Tracking**: MLflow
-- **Env**: Miniconda
+Baseline MLP: 128–128 hidden units
 
-## 🛠️ Setup (primera vez)
+Experimental MLP: 256–256–128 hidden units
 
-```powershell
-# Crear entorno conda
-conda env create -f environment.yml
+Architecture kept identical for online and target networks
 
-# Activar (SIEMPRE antes de usar el proyecto)
-conda activate french-solitaire
-```
+Ablation study
 
-**⚠️ Importante**: Ejecuta `conda activate french-solitaire` antes de cualquier comando Python.
+Target network update frequency:
 
-## 📊 Subir a Hugging Face Hub
+Baseline: every 100 steps
 
-```powershell
-# 1. Instalar y hacer login (solo primera vez)
-pip install huggingface-hub
-huggingface-cli login
+Slow update: every 1000 steps
 
-# 2. Subir mejor modelo (detecta automáticamente tu token)
-python scripts/upload_to_hf.py \
-  --checkpoint checkpoints/my-experiment_best.pt \
-  --repo-id tu-usuario/french-solitaire
-```
+Training visualisation
 
-**El script automáticamente:**
-- Detecta el token de `huggingface-cli login` (no necesitas pasarlo manualmente)
-- Renombra `my-experiment_best.pt` → `pytorch_model.pt` (estándar HF)
-- Limpia archivos `__pycache__` del repositorio
-- Sube checkpoint + README + código + configuración
-- Crea el repo en HuggingFace si no existe
+Reward, loss, ε, pegs remaining, episode length, and win rate
 
-**Opciones adicionales:**
-```powershell
-# Crear repositorio privado
-python scripts/upload_to_hf.py \
-  --checkpoint checkpoints/my-experiment_best.pt \
-  --repo-id tu-usuario/french-solitaire \
-  --private
+Direct comparison between update strategies
 
-# Mensaje de commit personalizado
-python scripts/upload_to_hf.py \
-  --checkpoint checkpoints/my-experiment_best.pt \
-  --repo-id tu-usuario/french-solitaire \
-  --commit-message "Update model - improved training"
-```
+These changes are analysed and discussed in detail in the accompanying article.
 
-
-
-## Estructura del proyecto
-
-```plaintext
-.
-├── envs/                     # Entornos de juego (Gymnasium) ✅
-│   ├── __init__.py
-│   └── french_solitaire_env.py
-├── agent/                    # Algoritmos RL (DQN) ✅
-│   ├── __init__.py
-│   ├── dqn.py                # Clase DQNAgent
-│   ├── networks.py           # QNetwork, DuelingQNetwork
-│   └── replay_buffer.py      # ReplayBuffer, PrioritizedReplayBuffer
-├── scripts/                  # Scripts de entrenamiento ✅
-│   ├── train_dqn.py          # Script CLI de entrenamiento
-│   └── upload_to_hf.py       # Subir modelo a Hugging Face Hub
-├── tests/                    # Tests unitarios ✅
-│   ├── test_env.py           # Tests del entorno
-│   └── test_agent.py         # Tests del agente DQN
-├── notebooks/                # Análisis exploratorio
-│   └── tutorial.py           # Tutorial interactivo Marimo
-├── checkpoints/              # Modelos guardados (.pt)
-├── mlruns/                   # Experimentos MLflow
-├── train.py                  # Entrypoint principal de entrenamiento ✅
-├── eval.py                   # Script de evaluación ✅
-├── environment.yml           # Dependencias conda
-├── model_config.json         # Configuración del modelo (para HF Hub)
-├── README_HF.md              # README para Hugging Face Hub
+3. Repository Structure
+french-solitaire/
+│
+├── agent/
+│   ├── dqn.py              # DQN / Double DQN agent (action masking, replay buffer)
+│   ├── networks.py         # Q-network architectures
+│   └── replay_buffer.py
+│
+├── env/
+│   └── french_solitaire_env.py   # 7×7 French Solitaire environment
+│
+├── scripts/
+│   └── train_dqn.py        # Training loop and argument parsing
+│
+├── figures_compare/        # Comparison figures used in the article
+├── compare_plots/          # Additional training curves
+├── plot_compare_runs.py    # Script to generate comparison plots
+│
+├── train.py                # Entry point for training
+├── model_config.json       # Model configuration
 └── README.md
-```
 
-## 🎮 Reglas del juego
+4. Reproducibility: How to Run
+4.1 Environment setup
+conda create -n french-solitaire python=3.10
+conda activate french-solitaire
+pip install -r requirements.txt
 
-```
-Tablero inicial (7×7):
-      O O O
-      O O O
-  O O O O O O O
-  O O O . O O O  ← Centro vacío
-  O O O O O O O
-      O O O
-      O O O
+4.2 Training (baseline configuration)
+python train.py \
+  --algo dqn \
+  --episodes 10000 \
+  --target_update_freq 100
 
-Objetivo: ¡Dejar solo UNA ficha en el centro!
-```
+4.3 Training (slow target update ablation)
+python train.py \
+  --algo dqn \
+  --episodes 10000 \
+  --target_update_freq 1000
 
-- **Movimiento**: Saltar una ficha adyacente sobre un espacio vacío (horizontal/vertical)
-- **Fichas iniciales**: 32
-- **Victoria**: 1 ficha en el centro (3,3)
+4.4 Plotting comparison results
+python plot_compare_runs.py
 
-## 🧪 Tests
 
-```powershell
-# Todos los tests (26 tests)
-python -m pytest tests/ -v
+Generated figures will be saved under figures_compare/ and compare_plots/.
 
-# Solo entorno
-python -m pytest tests/test_env.py -v
+5. Outputs
 
-# Solo agente
-python -m pytest tests/test_agent.py -v
-```
+The experiments generate:
 
-## 🤝 Contribuir (Git Flow)
+Training curves:
 
-```powershell
-# Crear feature branch desde dev
-git checkout dev
-git pull origin dev
-git checkout -b feature/mi-mejora
+Reward vs steps
 
-# Commits semánticos
-git commit -m "feat: add new feature"
-git commit -m "fix: correct bug"
-git commit -m "test: add tests"
+Loss vs steps
 
-# Push y PR
-git push origin feature/mi-mejora
-# → Abrir PR en GitHub: feature/mi-mejora → dev
-```
+ε vs steps
 
-## 📚 Recursos
+Behavioural metrics:
 
-- [Gymnasium](https://gymnasium.farama.org/) - API de entornos RL
-- [PyTorch](https://pytorch.org/docs/stable/index.html) - Deep learning
-- [MLflow](https://mlflow.org/docs/latest/index.html) - Experiment tracking
+Pegs remaining
 
-## 📄 Licencia
+Episode length
 
-MIT
+Win rate
+
+Final evaluation table comparing update strategies
+
+These outputs correspond directly to the figures and tables referenced in the article.
+
+6. Coursework Article
+
+📄 Medium article (final submission):
+https://medium.com/@scycf1/understanding-double-dqn-through-a-visual-tutorial-french-solitaire-case-study-92c357a0986d
+
+The article explains:
+
+Why Double DQN reduces overestimation
+
+How action masking affects stability
+
+How target update frequency shapes learning dynamics
+
+7. Academic Integrity & Attribution
+
+This project is based on an existing open-source French Solitaire DQN implementation.
+The original codebase provided the initial environment structure and baseline agent.
+
+All modifications, experiments, architectural changes, ablations, visual analysis, and written explanations were implemented by the author for coursework purposes.
+
+This repository is intended solely for academic submission and demonstration.
